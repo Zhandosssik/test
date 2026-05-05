@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КМ04 — Емтихан Квизі</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#0f1117;--card:#1a1d27;--card2:#21253a;
+    --accent:#7c6ef8;--accent2:#a78bfa;
+    --green:#22c55e;--red:#ef4444;--yellow:#f59e0b;
+    --text:#e2e8f0;--sub:#94a3b8;--border:#2d3148
+  }
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+  /* HOME */
+  #home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center}
+  .hero-badge{background:linear-gradient(135deg,#7c6ef830,#a78bfa20);border:1px solid #7c6ef850;color:var(--accent2);padding:.4rem 1.2rem;border-radius:999px;font-size:.85rem;font-weight:600;margin-bottom:1.5rem;display:inline-block}
+  .hero-title{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;background:linear-gradient(135deg,#e2e8f0,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;margin-bottom:1rem}
+  .hero-sub{color:var(--sub);font-size:1.1rem;max-width:500px;margin:0 auto 2.5rem}
+  .variants-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;width:100%;max-width:900px;margin-bottom:2rem}
+  .variant-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+  .variant-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#7c6ef815,transparent);opacity:0;transition:.25s}
+  .variant-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 12px 40px #7c6ef830}
+  .variant-card:hover::before{opacity:1}
+  .vc-num{font-size:2rem;font-weight:800;color:var(--accent2);margin-bottom:.5rem}
+  .vc-title{font-size:.8rem;color:var(--sub);font-weight:500;line-height:1.4}
+  .start-all-btn{background:linear-gradient(135deg,#7c6ef8,#a78bfa);color:#fff;border:none;padding:1rem 2.5rem;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;margin-top:.5rem}
+  .start-all-btn:hover{transform:scale(1.04);box-shadow:0 8px 30px #7c6ef840}
+
+  /* QUIZ */
+  #quiz{display:none;min-height:100vh;flex-direction:column}
+  .quiz-header{background:var(--card);border-bottom:1px solid var(--border);padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .back-btn{background:transparent;border:1px solid var(--border);color:var(--sub);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-size:.85rem;transition:.2s}
+  .back-btn:hover{border-color:var(--accent);color:var(--accent2)}
+  .quiz-info{flex:1;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+  .quiz-variant{font-weight:700;font-size:1rem;color:var(--accent2)}
+  .quiz-progress-text{color:var(--sub);font-size:.85rem}
+  .timer-wrap{display:flex;align-items:center;gap:.5rem}
+  .timer-icon{font-size:1.1rem}
+  .timer{font-size:1.3rem;font-weight:800;color:var(--yellow);min-width:2rem;text-align:center}
+  .timer.urgent{color:var(--red);animation:pulse .5s infinite alternate}
+  @keyframes pulse{from{opacity:1}to{opacity:.4}}
+  .score-badge{background:#22c55e20;border:1px solid #22c55e50;color:var(--green);padding:.3rem .8rem;border-radius:8px;font-weight:700;font-size:.85rem}
+
+  .progress-bar-wrap{height:4px;background:#2d3148}
+  .progress-bar{height:100%;background:linear-gradient(90deg,#7c6ef8,#a78bfa);transition:width .4s}
+
+  .quiz-body{flex:1;padding:2rem 1.5rem;max-width:860px;margin:0 auto;width:100%}
+  .question-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.5rem}
+  .q-num{color:var(--sub);font-size:.85rem;font-weight:600;margin-bottom:.75rem}
+  .q-text{font-size:1.1rem;font-weight:600;line-height:1.6;margin-bottom:1.5rem}
+  .options{display:flex;flex-direction:column;gap:.75rem}
+  .option-btn{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;text-align:left;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.875rem;font-size:.95rem;color:var(--text);font-family:'Inter',sans-serif;width:100%}
+  .option-btn:hover:not(:disabled){border-color:var(--accent);background:#7c6ef815;transform:translateX(4px)}
+  .opt-letter{width:2rem;height:2rem;border-radius:8px;background:#2d3148;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;transition:.2s}
+  .option-btn.correct{border-color:var(--green);background:#22c55e15}
+  .option-btn.correct .opt-letter{background:var(--green);color:#fff}
+  .option-btn.wrong{border-color:var(--red);background:#ef444415}
+  .option-btn.wrong .opt-letter{background:var(--red);color:#fff}
+  .option-btn:disabled{cursor:default}
+
+  .result-msg{margin-top:1rem;padding:.875rem 1.25rem;border-radius:10px;font-weight:600;font-size:.9rem}
+  .result-msg.ok{background:#22c55e15;border:1px solid #22c55e40;color:var(--green)}
+  .result-msg.fail{background:#ef444415;border:1px solid #ef444440;color:var(--red)}
+
+  .nav-btns{display:flex;justify-content:space-between;margin-top:1rem;gap:1rem}
+  .nav-btn{background:linear-gradient(135deg,#7c6ef8,#a78bfa);color:#fff;border:none;padding:.875rem 2rem;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s;flex:1}
+  .nav-btn:hover{transform:scale(1.03);box-shadow:0 6px 20px #7c6ef840}
+  .nav-btn.secondary{background:var(--card2);border:1px solid var(--border);color:var(--sub)}
+  .nav-btn.secondary:hover{border-color:var(--accent);color:var(--accent2)}
+
+  /* RESULTS */
+  #results{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+  .result-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:3rem 2.5rem;max-width:560px;width:100%}
+  .result-emoji{font-size:4rem;margin-bottom:1rem}
+  .result-title{font-size:1.8rem;font-weight:800;margin-bottom:.5rem}
+  .result-score-big{font-size:4rem;font-weight:800;color:var(--accent2);margin:.5rem 0}
+  .result-sub{color:var(--sub);margin-bottom:2rem}
+  .grade-badge{display:inline-block;padding:.6rem 1.5rem;border-radius:999px;font-weight:700;font-size:1.1rem;margin-bottom:1.5rem}
+  .grade-A{background:#22c55e20;border:1px solid #22c55e50;color:var(--green)}
+  .grade-B{background:#3b82f620;border:1px solid #3b82f650;color:#60a5fa}
+  .grade-C{background:#f59e0b20;border:1px solid #f59e0b50;color:var(--yellow)}
+  .grade-D{background:#f9731620;border:1px solid #f9731650;color:#fb923c}
+  .grade-F{background:#ef444420;border:1px solid #ef444450;color:var(--red)}
+  .result-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+  .ra-btn{padding:.875rem 1.75rem;border-radius:10px;font-weight:700;cursor:pointer;transition:.2s;font-size:.95rem;border:none}
+  .ra-btn.primary{background:linear-gradient(135deg,#7c6ef8,#a78bfa);color:#fff}
+  .ra-btn.secondary{background:var(--card2);border:1px solid var(--border);color:var(--sub)}
+  .ra-btn:hover{transform:scale(1.04)}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <div class="hero-badge">📚 КМ04 Емтихан</div>
+  <h1 class="hero-title">Емтихан Квизі</h1>
+  <p class="hero-sub">9 нұсқа • 40 сұрақ • Сұраққа 15 секунд • Жауап таңдасаң бірден нәтиже шығады</p>
+  <div class="variants-grid" id="variantsGrid"></div>
+  <button class="start-all-btn" onclick="startQuiz('all')">🎲 Кездейсоқ нұсқа</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Басты бет</button>
+    <div class="quiz-info">
+      <span class="quiz-variant" id="quizVariantLabel"></span>
+      <span class="quiz-progress-text" id="quizProgressText"></span>
+    </div>
+    <div class="timer-wrap">
+      <span class="timer-icon">⏱</span>
+      <span class="timer" id="timer">15</span>
+    </div>
+    <div class="score-badge" id="scoreBadge">✓ 0</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="quiz-body">
+    <div class="question-card">
+      <div class="q-num" id="qNum"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsDiv"></div>
+      <div class="result-msg" id="resultMsg" style="display:none"></div>
+    </div>
+    <div class="nav-btns">
+      <button class="nav-btn secondary" id="prevBtn" onclick="prevQ()">← Алдыңғы</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextQ()">Келесі →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-title">Нәтиже</div>
+    <div class="result-score-big" id="resultScoreBig"></div>
+    <div class="result-sub" id="resultSubText"></div>
+    <div class="grade-badge" id="gradeBadge"></div>
+    <div class="result-actions">
+      <button class="ra-btn primary" onclick="retryQuiz()">🔄 Қайта тапсыру</button>
+      <button class="ra-btn secondary" onclick="goHome()">🏠 Басты бет</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const VARIANTS = window.QUIZ_DATA;
+const VARIANT_TITLES = [
+  'HTML/CSS Семантика және Layout',
+  'JavaScript негіздері',
+  'DOM, Оқиғалар, localStorage',
+  'JavaScript кеңейтілген',
+  'React, Node.js, Қауіпсіздік',
+  'HTML5, CSS, JavaScript жалпы',
+  'HTML, CSS, JavaScript, Git',
+  'CI/CD, DevOps, Тестілеу',
+  'CI/CD, DevOps, Git (жалғасы)'
+];
+
+let currentVariant = null;
+let currentQ = 0;
+let score = 0;
+let answered = [];
+let timerInterval = null;
+let timeLeft = 15;
+
+// Build home grid
+const grid = document.getElementById('variantsGrid');
+VARIANT_TITLES.forEach((t, i) => {
+  const card = document.createElement('div');
+  card.className = 'variant-card';
+  card.innerHTML = `<div class="vc-num">${i+1}</div><div class="vc-title">${t}</div>`;
+  card.onclick = () => startQuiz(i);
+  grid.appendChild(card);
+});
+
+function startQuiz(variantIdx) {
+  if (variantIdx === 'all') {
+    variantIdx = Math.floor(Math.random() * VARIANTS.length);
+  }
+  currentVariant = variantIdx;
+  currentQ = 0;
+  score = 0;
+  answered = new Array(VARIANTS[variantIdx].length).fill(null);
+  document.getElementById('quizVariantLabel').textContent = `Нұсқа №${variantIdx+1}`;
+  document.getElementById('scoreBadge').textContent = '✓ 0';
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'flex';
+  renderQ();
+}
+
+function renderQ() {
+  const qs = VARIANTS[currentVariant];
+  const q = qs[currentQ];
+  const total = qs.length;
+  document.getElementById('qNum').textContent = `Сұрақ ${currentQ+1} / ${total}`;
+  document.getElementById('quizProgressText').textContent = `Дұрыс: ${score}`;
+  document.getElementById('progressBar').style.width = `${((currentQ)/total)*100}%`;
+  document.getElementById('qText').textContent = q.q;
+  const opts = document.getElementById('optionsDiv');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    opts.appendChild(btn);
+  });
+  document.getElementById('resultMsg').style.display = 'none';
+
+  const prev = document.getElementById('prevBtn');
+  prev.style.opacity = currentQ === 0 ? '0.3' : '1';
+  prev.disabled = currentQ === 0;
+
+  const next = document.getElementById('nextBtn');
+  next.textContent = currentQ === total-1 ? 'Аяқтау ✓' : 'Келесі →';
+
+  // If already answered (revisit)
+  const ans = answered[currentQ];
+  if (ans !== null) {
+    applyAnswerUI(ans);
+    stopTimer();
+    return;
+  }
+  startTimer();
+}
+
+function applyAnswerUI(chosenIdx) {
+  const q = VARIANTS[currentVariant][currentQ];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === chosenIdx && chosenIdx !== q.correct) btn.classList.add('wrong');
+  });
+  const msg = document.getElementById('resultMsg');
+  msg.style.display = 'block';
+  if (chosenIdx === q.correct) {
+    msg.className = 'result-msg ok';
+    msg.textContent = '✅ Дұрыс жауап!';
+  } else if (chosenIdx === -1) {
+    msg.className = 'result-msg fail';
+    msg.textContent = `⏰ Уақыт бітті! Дұрыс жауап: ${['A','B','C','D','E'][q.correct]}`;
+  } else {
+    msg.className = 'result-msg fail';
+    msg.textContent = `❌ Қате! Дұрыс жауап: ${['A','B','C','D','E'][q.correct]}`;
+  }
+}
+
+function selectAnswer(idx, btn) {
+  if (answered[currentQ] !== null) return;
+  stopTimer();
+  answered[currentQ] = idx;
+  const q = VARIANTS[currentVariant][currentQ];
+  if (idx === q.correct) {
+    score++;
+    document.getElementById('scoreBadge').textContent = `✓ ${score}`;
+  }
+  applyAnswerUI(idx);
+}
+
+function startTimer() {
+  stopTimer();
+  timeLeft = 15;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      stopTimer();
+      if (answered[currentQ] === null) {
+        answered[currentQ] = -1;
+        applyAnswerUI(-1);
+      }
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById('timer').classList.remove('urgent');
+}
+
+function updateTimerUI() {
+  const el = document.getElementById('timer');
+  el.textContent = timeLeft;
+  if (timeLeft <= 5) el.classList.add('urgent');
+  else el.classList.remove('urgent');
+}
+
+function nextQ() {
+  const total = VARIANTS[currentVariant].length;
+  if (currentQ < total - 1) {
+    currentQ++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  stopTimer();
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'flex';
+  const total = VARIANTS[currentVariant].length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('resultScoreBig').textContent = `${score} / ${total}`;
+  document.getElementById('resultSubText').textContent = `Нұсқа №${currentVariant+1} • ${pct}% дұрыс`;
+  let grade, gClass, emoji;
+  if (pct >= 95) { grade='A (Өте жақсы)'; gClass='grade-A'; emoji='🏆'; }
+  else if (pct >= 85) { grade='B (Жақсы)'; gClass='grade-B'; emoji='🎉'; }
+  else if (pct >= 65) { grade='C (Қанағаттанарлық)'; gClass='grade-C'; emoji='👍'; }
+  else if (pct >= 50) { grade='D (Қанағаттанарлық)'; gClass='grade-D'; emoji='📚'; }
+  else { grade='F (Қанағаттанарлықсыз)'; gClass='grade-F'; emoji='💪'; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('gradeBadge').textContent = grade;
+  document.getElementById('gradeBadge').className = `grade-badge ${gClass}`;
+}
+
+function retryQuiz() {
+  startQuiz(currentVariant);
+}
+
+function goHome() {
+  stopTimer();
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('home').style.display = 'flex';
+}
+</script>
+</body>
+</html>
